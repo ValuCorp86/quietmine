@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QuietMine — Interface RP (Simulation)</title>
+  <style>
+    :root{
+      --bg:#070b12; --card:#0f1624; --card2:#0c1220;
+      --text:#eaf1ff; --muted:#9ab0cc; --line:#1b2a42;
+      --accent:#66f2d5; --accent2:#67a7ff; --warn:#ffcc66;
+    }
+    *{box-sizing:border-box;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;}
+    body{
+      margin:0; color:var(--text);
+      background:
+        radial-gradient(900px 500px at 15% 0%, rgba(103,167,255,.18), transparent 55%),
+        radial-gradient(700px 450px at 85% 15%, rgba(102,242,213,.12), transparent 55%),
+        var(--bg);
+    }
+    a{color:inherit}
+    .wrap{max-width:1100px;margin:0 auto;padding:18px;}
+    header{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px; padding:8px 0 14px;
+    }
+    .brand{display:flex;align-items:center;gap:12px;}
+    .logo{
+      width:38px;height:38px;border-radius:12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 14px 35px rgba(102,242,213,.12);
+    }
+    .brand h1{margin:0;font-size:18px;letter-spacing:.2px}
+    .brand p{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px; border:1px solid rgba(255,204,102,.35);
+      color: #ffe2a6; background: rgba(255,204,102,.08);
+      border-radius:999px; font-size:12px; white-space:nowrap;
+    }
+    .grid{display:grid;grid-template-columns: 1.2fr .8fr; gap:14px;}
+    @media (max-width: 920px){ .grid{grid-template-columns:1fr;} }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:16px; overflow:hidden;
+      box-shadow: 0 18px 45px rgba(0,0,0,.35);
+    }
+    .card .head{
+      display:flex; justify-content:space-between; align-items:center;
+      padding:14px 14px; border-bottom:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+    }
+    .title{font-size:13px;color:var(--muted);letter-spacing:.25px;text-transform:uppercase}
+    .value{font-size:22px;font-weight:700;margin-top:4px}
+    .small{font-size:12px;color:var(--muted)}
+    .pad{padding:14px}
+    .kpis{display:grid; grid-template-columns: repeat(3,1fr); gap:10px;}
+    @media (max-width: 620px){ .kpis{grid-template-columns:1fr;} }
+    .kpi{
+      background: rgba(255,255,255,.02);
+      border:1px solid rgba(255,255,255,.05);
+      border-radius:14px;
+      padding:12px;
+    }
+    .kpi .num{font-weight:800;font-size:18px;margin-top:6px}
+    .row{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
+    .bar{
+      width:100%; height:9px; border-radius:99px;
+      background: rgba(255,255,255,.06); overflow:hidden;
+      border:1px solid rgba(255,255,255,.06);
+    }
+    .bar > i{display:block;height:100%;width:0%;background: linear-gradient(90deg,var(--accent),var(--accent2));}
+    .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    button{
+      cursor:pointer;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      padding:10px 12px; border-radius:12px;
+      font-weight:650; font-size:13px;
+    }
+    button:hover{background: rgba(255,255,255,.06)}
+    button.primary{
+      border-color: rgba(102,242,213,.35);
+      background: rgba(102,242,213,.10);
+    }
+    .table{
+      width:100%; border-collapse:collapse; font-size:13px;
+    }
+    .table th, .table td{padding:10px 10px; border-bottom:1px solid rgba(255,255,255,.06)}
+    .table th{color:var(--muted);font-weight:650;text-align:left}
+    .tag{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:5px 8px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      font-size:12px; color:var(--muted)
+    }
+    .tag strong{color:var(--text)}
+    footer{padding:12px 2px;color:var(--muted);font-size:12px}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;}
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>QuietMine</h1>
+          <p>Tableau de bord — <span class="mono">INTERFACE RP / SIMULATION</span> • Aucune crypto réelle • Aucune connexion wallet</p>
+        </div>
+      </div>
+      <div class="pill">⚠️ RP / SIMULATION • Données fictives</div>
+    </header>
+
+    <div class="grid">
+      <!-- MAIN -->
+      <section class="card">
+        <div class="head">
+          <div>
+            <div class="title">Solde du compte</div>
+            <div class="value" id="balance">$0.00</div>
+            <div class="small">Compte: <span class="mono">QM-</span><span class="mono" id="acct"></span> • Dernière mise à jour: <span id="last"></span></div>
+          </div>
+          <div class="tag">Taux journalier (RP): <strong id="rate">1.5%</strong></div>
+        </div>
+
+        <div class="pad">
+          <div class="kpis">
+            <div class="kpi">
+              <div class="title">Gains du jour (simulés)</div>
+              <div class="num" id="todayGain">$0.00</div>
+              <div class="small">Calcul: solde × taux</div>
+            </div>
+            <div class="kpi">
+              <div class="title">ROI cumulé (simulé)</div>
+              <div class="num" id="roi">$0.00</div>
+              <div class="small">Depuis le début de la simulation</div>
+            </div>
+            <div class="kpi">
+              <div class="title">Jours simulés</div>
+              <div class="num" id="days">0</div>
+              <div class="small">Pas de temps accéléré côté serveur</div>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:14px; align-items:center;">
+            <div class="small">Progression “stabilité réseau” (RP)</div>
+            <div class="small mono" id="uptimeTxt">0%</div>
+          </div>
+          <div class="bar"><i id="uptimeBar"></i></div>
+
+          <div class="btns">
+            <button class="primary" onclick="simulateDays(1)">+ Simuler 1 jour</button>
+            <button onclick="simulateDays(7)">+ Simuler 7 jours</button>
+            <button onclick="simulateDays(30)">+ Simuler 30 jours</button>
+            <button onclick="resetAll()">Réinitialiser</button>
+          </div>
+
+          <div class="small" style="margin-top:10px;">
+            Astuce RP: tu peux screen le dashboard après quelques “jours” pour montrer l’évolution.
+          </div>
+        </div>
+
+        <div class="pad" style="padding-top:0;">
+          <div class="title" style="margin:4px 0 10px;">Historique (simulé)</div>
+          <table class="table" id="table">
+            <thead>
+              <tr>
+                <th>Date (fictive)</th>
+                <th>Type</th>
+                <th>Détails</th>
+                <th style="text-align:right;">Impact</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SIDE -->
+      <aside class="card">
+        <div class="head">
+          <div>
+            <div class="title">Stats de minage (RP)</div>
+            <div class="small">Données décoratives pour immersion</div>
+          </div>
+          <div class="tag">Mode: <strong>Demo</strong></div>
+        </div>
+
+        <div class="pad">
+          <div class="kpi" style="margin-bottom:10px;">
+            <div class="title">Puissance (simulée)</div>
+            <div class="num"><span id="hash">0</span> TH/s</div>
+            <div class="small">Varie légèrement après chaque simulation</div>
+          </div>
+
+          <div class="kpi" style="margin-bottom:10px;">
+            <div class="title">Crypto (RP)</div>
+            <div class="num" id="asset">BTC</div>
+            <div class="small">Changement uniquement visuel</div>
+            <div class="btns" style="margin-top:10px">
+              <button onclick="setAsset('BTC')">BTC</button>
+              <button onclick="setAsset('ETH')">ETH</button>
+              <button onclick="setAsset('LTC')">LTC</button>
+              <button onclick="setAsset('XMR')">XMR</button>
+            </div>
+          </div>
+
+          <div class="kpi">
+            <div class="title">Paramètres (RP)</div>
+            <div class="small" style="margin-top:8px">Taux journalier (simulation)</div>
+            <div class="row">
+              <input id="rateInput" type="number" step="0.1" min="0" max="10" value="1.5"
+                     style="width:100%; padding:10px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.10); background: rgba(255,255,255,.03); color: var(--text);" />
+              <button onclick="applyRate()">Appliquer</button>
+            </div>
+            <div class="small" style="margin-top:10px">
+              Solde initial: <span class="mono">$500.00</span> (fixé au reset)
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      QuietMine — Interface RP / Simulation. Aucun dépôt, aucun retrait, aucune API, aucune crypto réelle.
+    </footer>
+  </div>
+
+<script>
+  // --- RP / SIMULATION ONLY ---
+  const START_BALANCE = 500.00;
+  const STORAGE_KEY = "quietmine_rp_state_v1";
+
+  const $ = (id) => document.getElementById(id);
+
+  function nowStr(){
+    return new Date().toLocaleString("fr-FR", { hour12:false });
+  }
+
+  function fmt(n){
+    return n.toLocaleString("en-US", { style:"currency", currency:"USD" });
+  }
+
+  function rnd(min, max){
+    return Math.random() * (max - min) + min;
+  }
+
+  function loadState(){
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      try { return JSON.parse(raw); } catch(e){}
+    }
+    return {
+      acct: Math.floor(100000 + Math.random()*900000),
+      asset: "BTC",
+      ratePct: 1.5,
+      days: 0,
+      balance: START_BALANCE,
+      roi: 0,
+      hash: Math.round(rnd(420, 880)),
+      uptime: 92,
+      history: [
+        { date: fakeDate(0), type:"Initialisation", detail:"Compte RP créé (démo)", impact: fmt(START_BALANCE) }
+      ]
+    };
+  }
+
+  function saveState(s){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+  }
+
+  function fakeDate(offsetDays){
+    // Date fictive: base "aujourd'hui" moins (jours restants), pour faire un joli log.
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    return d.toLocaleDateString("fr-FR");
+  }
+
+  let state = loadState();
+
+  function render(){
+    $("acct").textContent = state.acct;
+    $("asset").textContent = state.asset;
+    $("rate").textContent = state.ratePct.toFixed(1) + "%";
+    $("rateInput").value = state.ratePct.toFixed(1);
+
+    $("balance").textContent = fmt(state.balance);
+    $("roi").textContent = fmt(state.roi);
+    $("days").textContent = state.days;
+
+    const todayGain = state.balance * (state.ratePct/100);
+    $("todayGain").textContent = fmt(todayGain);
+
+    $("hash").textContent = state.hash;
+
+    $("last").textContent = nowStr();
+
+    // uptime bar
+    $("uptimeTxt").textContent = state.uptime.toFixed(1) + "%";
+    $("uptimeBar").style.width = Math.max(0, Math.min(100, state.uptime)) + "%";
+
+    // table
+    const tbody = $("tbody");
+    tbody.innerHTML = "";
+    state.history.slice().reverse().slice(0, 12).forEach(h => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="mono">${h.date}</td>
+        <td>${h.type}</td>
+        <td>${h.detail}</td>
+        <td style="text-align:right" class="mono">${h.impact}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function simulateDays(n){
+    for(let i=0;i<n;i++){
+      const gain = state.balance * (state.ratePct/100);
+      state.balance += gain;
+      state.roi += gain;
+      state.days += 1;
+
+      // Cosmetic drift
+      state.hash = Math.max(50, Math.round(state.hash + rnd(-25, 25)));
+      state.uptime = Math.max(60, Math.min(99.9, state.uptime + rnd(-0.8, 0.5)));
+
+      state.history.push({
+        date: fakeDate(0),
+        type: "Crédit RP",
+        detail: `Rendement simulé (${state.ratePct.toFixed(1)}% / jour) • ${state.asset}`,
+        impact: "+" + fmt(gain)
+      });
+
+      // Add occasional "event" for RP flavor
+      if(Math.random() < 0.18){
+        const msgs = [
+          "Maintenance silencieuse du pool (RP)",
+          "Réallocation d’ASICs sur cluster secondaire (RP)",
+          "Optimisation thermique (RP)",
+          "Latence réseau stabilisée (RP)"
+        ];
+        state.history.push({
+          date: fakeDate(0),
+          type: "Événement RP",
+          detail: msgs[Math.floor(Math.random()*msgs.length)],
+          impact: "—"
+        });
+      }
+    }
+    saveState(state);
+    render();
+  }
+
+  function resetAll(){
+    localStorage.removeItem(STORAGE_KEY);
+    state = loadState(); // recreates fresh state
+    saveState(state);
+    render();
+  }
+
+  function setAsset(a){
+    state.asset = a;
+    state.history.push({
+      date: fakeDate(0),
+      type: "Paramètre RP",
+      detail: `Actif visuel sélectionné: ${a}`,
+      impact: "—"
+    });
+    saveState(state);
+    render();
+  }
+
+  function applyRate(){
+    const v = parseFloat($("rateInput").value);
+    if(Number.isFinite(v) && v >= 0 && v <= 10){
+      state.ratePct = v;
+      state.history.push({
+        date: fakeDate(0),
+        type: "Paramètre RP",
+        detail: `Taux journalier simulé réglé à ${v.toFixed(1)}%`,
+        impact: "—"
+      });
+      saveState(state);
+      render();
+    } else {
+      alert("Taux invalide (0 à 10).");
+    }
+  }
+
+  // boot
+  saveState(state);
+  render();
+</script>
+</body>
+</html>
